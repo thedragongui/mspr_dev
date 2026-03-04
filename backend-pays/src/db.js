@@ -1,0 +1,12 @@
+/**
+ * Client PostgreSQL – FutureKawa backend pays.
+ */
+const { Pool } = require('pg');
+const config = require('./config');
+
+const pool = new Pool(config.pg);
+
+module.exports = {
+  query: (text, params) => pool.query(text, params),
+  pool,
+};

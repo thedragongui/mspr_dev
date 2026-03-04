@@ -1,0 +1,19 @@
+# FutureKawa – Siège (backend central + frontend)
+# Stage 1 : build frontend
+FROM node:20-alpine AS frontend-build
+WORKDIR /app
+COPY frontend/package*.json ./
+RUN npm install
+COPY frontend/ ./
+RUN npm run build
+
+# Stage 2 : backend central + static
+FROM node:20-alpine
+WORKDIR /app
+COPY backend-central/package*.json ./
+RUN npm install --omit=dev
+COPY backend-central/ ./
+COPY --from=frontend-build /app/dist ./public
+EXPOSE 4000
+ENV PORT=4000
+CMD ["node", "src/index.js"]

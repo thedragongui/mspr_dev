@@ -1,0 +1,69 @@
+# FutureKawa – Stack globale (démo : Brésil + siège)
+# Usage : à la racine du projet : docker compose up --build
+# Accès : http://localhost:4000 (frontend + API central)
+
+services:
+  # Backend Brésil (API + dépendances internes)
+  api-brazil:
+    build:
+      context: ./backend-pays
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      PG_HOST: postgres-br
+      PG_PORT: 5432
+      PG_DATABASE: futurekawa_br
+      PG_USER: futurekawa
+      PG_PASSWORD: futurekawa
+      MQTT_BROKER_URL: mqtt://mqtt:1883
+      COUNTRY_CODE: BR
+    depends_on:
+      postgres-br:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+
+  # PostgreSQL (Brésil)
+  postgres-br:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: futurekawa_br
+      POSTGRES_USER: futurekawa
+      POSTGRES_PASSWORD: futurekawa
+    volumes:
+      - pgdata_br:/var/lib/postgresql/data
+      - ./backend-pays/scripts/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U futurekawa -d futurekawa_br"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Broker MQTT
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./backend-pays/scripts/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  # Siège : backend central + frontend (une seule entrée pour l’app)
+  siege:
+    build:
+      context: .
+      dockerfile: Dockerfile.siege
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      BACKEND_BR_URL: http://api-brazil:3000
+    depends_on:
+      - api-brazil
+
+volumes:
+  pgdata_br:

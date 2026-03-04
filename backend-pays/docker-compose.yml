@@ -1,0 +1,51 @@
+# Backend Pays FutureKawa – Brésil (démo)
+# Usage : docker compose up
+# Prérequis : créer un fichier .env à partir de .env.example si besoin (SMTP, etc.)
+
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      PG_HOST: db
+      PG_PORT: 5432
+      PG_DATABASE: futurekawa_br
+      PG_USER: futurekawa
+      PG_PASSWORD: futurekawa
+      MQTT_BROKER_URL: mqtt://mqtt:1883
+      COUNTRY_CODE: BR
+    depends_on:
+      db:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: futurekawa_br
+      POSTGRES_USER: futurekawa
+      POSTGRES_PASSWORD: futurekawa
+    volumes:
+      - pgdata_br:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U futurekawa -d futurekawa_br"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./scripts/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+volumes:
+  pgdata_br:

@@ -1,0 +1,158 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f5f2eb;
+  color: #2c2416;
+}
+#root {
+  min-height: 100vh;
+  padding: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 1rem;
+  color: #4a3728;
+}
+h2 {
+  font-size: 1.1rem;
+  margin: 1rem 0 0.5rem;
+  color: #5c4a3a;
+}
+
+/* Sélecteur de pays */
+.country-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.country-tabs button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #8b7355;
+  background: #fff;
+  color: #4a3728;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.country-tabs button:hover:not(:disabled) {
+  background: #e8e0d5;
+}
+.country-tabs button.active {
+  background: #6b5344;
+  color: #fff;
+  border-color: #6b5344;
+}
+.country-tabs button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Grille principale */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cartes */
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border: 1px solid #e5ddd0;
+}
+.card h2 {
+  margin-top: 0;
+}
+
+/* Liste des lots */
+.lots-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.lots-list li {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lots-list li:hover {
+  background: #f9f6f0;
+}
+.lots-list li.selected {
+  background: #ebe4d8;
+  font-weight: 500;
+}
+.lots-list .status {
+  font-size: 0.8rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+.lots-list .status.conforme { background: #d4edda; color: #155724; }
+.lots-list .status.alerte { background: #fff3cd; color: #856404; }
+.lots-list .status.périmé { background: #f8d7da; color: #721c24; }
+
+/* Détail lot + courbes */
+.lot-detail {
+  margin-top: 0.5rem;
+}
+.lot-detail .meta {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 1rem;
+}
+.chart-container {
+  height: 220px;
+  margin-top: 0.5rem;
+}
+
+/* Alertes */
+.alerts-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.alerts-list li {
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+.alerts-list .conditions {
+  background: #fff3cd;
+  border-left: 4px solid #ffc107;
+}
+.alerts-list .lots-old {
+  background: #f8d7da;
+  border-left: 4px solid #dc3545;
+}
+.alerts-list .none {
+  color: #666;
+  font-style: italic;
+}
+
+/* États de chargement / erreur */
+.loading, .error {
+  padding: 1rem;
+  color: #666;
+}
+.error {
+  color: #721c24;
+  background: #f8d7da;
+  border-radius: 6px;
+}
