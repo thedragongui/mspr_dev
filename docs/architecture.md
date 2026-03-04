@@ -1,5 +1,5 @@
 # Architecture – FutureKawa
 
-*(À compléter : description détaillée de l’architecture pays + siège, flux, justification des choix, robustesse.)*
+_(À compléter : description détaillée de l’architecture pays + siège, flux, justification des choix, robustesse.)_
 
-Voir l’ébauche dans `EBOUCHE_PROJET.md` section 3.
+Voir l’ébauche dans `EBAUCHE_PROJET.md` section 3.

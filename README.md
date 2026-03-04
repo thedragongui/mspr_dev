@@ -6,16 +6,16 @@ Solution applicative de suivi des stocks et de surveillance des conditions de st
 
 ## Contenu du dépôt
 
-| Dossier / Fichier | Description |
-|-------------------|-------------|
-| `EBOUCHE_PROJET.md` | Ébauche du projet : synthèse du sujet, stratégie de simulation IoT, architecture, livrables |
-| `backend-pays/` | Backend local d’un pays (API REST, base SQL, broker MQTT, alertes) – conteneurisé |
-| `backend-central/` | Backend siège : agrégation des données des backends pays |
-| `frontend/` | Application Web (React) : lots, courbes temp/humidité, alertes |
-| `iot/` | Code microcontrôleur (ESP32) + simulateur MQTT et jeux de données pour démo sans balises |
-| `docs/` | Documentation technique et utilisateur |
-| `jenkins/` | Pipelines CI/CD (Jenkinsfile) |
-| `livrables-phase2/` | Schéma automatisation + questionnaire interview phase 2 |
+| Dossier / Fichier   | Description                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| `EBAUCHE_PROJET.md` | Ébauche du projet : synthèse du sujet, stratégie de simulation IoT, architecture, livrables |
+| `backend-pays/`     | Backend local d’un pays (API REST, base SQL, broker MQTT, alertes) – conteneurisé           |
+| `backend-central/`  | Backend siège : agrégation des données des backends pays                                    |
+| `frontend/`         | Application Web (React) : lots, courbes temp/humidité, alertes                              |
+| `iot/`              | Code microcontrôleur (ESP32) + simulateur MQTT et jeux de données pour démo sans balises    |
+| `docs/`             | Documentation technique et utilisateur                                                      |
+| `jenkins/`          | Pipelines CI/CD (Jenkinsfile)                                                               |
+| `livrables-phase2/` | Schéma automatisation + questionnaire interview phase 2                                     |
 
 ## Démarrage rapide
 
@@ -57,7 +57,7 @@ En l’absence des balises IoT réelles, le projet prévoit :
 2. **Simulateur MQTT** dans `iot/simulator/` pour publier des relevés sur le broker local.
 3. **Jeux de données** (seed) pour remplir l’historique et tester les courbes.
 
-Détails et format des payloads : voir `EBOUCHE_PROJET.md` section 2.
+Détails et format des payloads : voir `EBAUCHE_PROJET.md` section 2.
 
 ## Références
 

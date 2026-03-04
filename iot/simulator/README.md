@@ -29,4 +29,4 @@ Payload JSON aligné avec le backend (MQTT et REST) :
 - Topic proposé : `futurekawa/{country_code}/warehouse/{warehouse_id}/sensors/temperature_humidity`
 - Options : plage normale vs hors plage pour déclencher les alertes.
 
-Voir `EBOUCHE_PROJET.md` pour les seuils par pays (température, humidité, tolérances).
+Voir `EBAUCHE_PROJET.md` pour les seuils par pays (température, humidité, tolérances).

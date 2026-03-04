@@ -5,6 +5,7 @@
 **FutureKawa** est une entreprise de caféiculture et logistique de café vert, avec des exploitations en **Brésil**, **Équateur** et **Colombie**. Le projet vise à mettre en place une solution de **suivi des stocks** et de **surveillance des conditions de stockage** (température, humidité) dans les entrepôts, avec une **architecture distribuée** (backends par pays + backend central siège) et une **intégration IoT** (capteurs → MQTT → persistance).
 
 ### Objectifs principaux
+
 - Centraliser le suivi des stocks par pays et par entrepôt.
 - Garantir la traçabilité des lots (ID unique, pays, exploitation, date de stockage, statut).
 - Surveiller température/humidité via relevés automatisés (IoT).
@@ -12,6 +13,7 @@
 - Préparer une phase 2 : automatisation des équipements (chauffage, aération, humidification).
 
 ### Contraintes techniques
+
 - **Backend + frontend** (consultation et pilotage).
 - **IoT** : protocole **MQTT**, broker local par pays.
 - **Persistance** : base **SQL** (PostgreSQL ou MariaDB suggérés).
@@ -26,13 +28,14 @@ Comme les balises IoT ne sont pas encore disponibles, il faut **simuler** les re
 
 ### 2.1 Options retenues pour la phase prototype
 
-| Option | Description | Avantage |
-|--------|-------------|----------|
-| **A. API REST “ingestion”** | Endpoint REST (ex. `POST /api/measurements`) acceptant le même format que les messages MQTT (JSON : `temperature`, `humidity`, `warehouse_id`, `timestamp`). Un script ou outil (Postman, curl, script Python) envoie des mesures simulées. | Réutilisable tel quel quand les vrais capteurs enverront via un bridge MQTT→HTTP ou un service qui publie en MQTT ; pas de changement de contrat. |
-| **B. Publisher MQTT simulé** | Un petit programme (Python/Node) qui se connecte au broker MQTT local et publie sur les mêmes topics que le futur device, avec des valeurs aléatoires dans les plages définies (ou légèrement hors plage pour tester les alertes). | Valide toute la chaîne MQTT → backend sans matériel. |
-| **C. Jeu de données statique + seed** | Fichiers JSON/CSV ou script de seed en base qui insère des mesures historiques (par entrepôt, par lot, sur plusieurs jours). | Démo et tests reproductibles ; courbes déjà visibles dans le frontend. |
+| Option                                | Description                                                                                                                                                                                                                                 | Avantage                                                                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. API REST “ingestion”**           | Endpoint REST (ex. `POST /api/measurements`) acceptant le même format que les messages MQTT (JSON : `temperature`, `humidity`, `warehouse_id`, `timestamp`). Un script ou outil (Postman, curl, script Python) envoie des mesures simulées. | Réutilisable tel quel quand les vrais capteurs enverront via un bridge MQTT→HTTP ou un service qui publie en MQTT ; pas de changement de contrat. |
+| **B. Publisher MQTT simulé**          | Un petit programme (Python/Node) qui se connecte au broker MQTT local et publie sur les mêmes topics que le futur device, avec des valeurs aléatoires dans les plages définies (ou légèrement hors plage pour tester les alertes).          | Valide toute la chaîne MQTT → backend sans matériel.                                                                                              |
+| **C. Jeu de données statique + seed** | Fichiers JSON/CSV ou script de seed en base qui insère des mesures historiques (par entrepôt, par lot, sur plusieurs jours).                                                                                                                | Démo et tests reproductibles ; courbes déjà visibles dans le frontend.                                                                            |
 
 **Recommandation** : mettre en place **A + B + C** :
+
 - **C** : jeu de données de démo (seed au démarrage ou import).
 - **B** : script “simulateur MQTT” pour démo live et tests d’intégration.
 - **A** : API REST d’ingestion pour faciliter les tests et pour une éventuelle intégration future (bridge, autre source).
@@ -56,10 +59,10 @@ Pour rester cohérent avec le futur device MQTT, un payload unique peut être d�
 ### 2.3 Seuils par pays (rappel sujet)
 
 | Pays     | Température cible | Humidité cible | Tolérance temp. | Tolérance humidité |
-|----------|-------------------|----------------|------------------|---------------------|
-| Brésil   | 29 °C             | 55 %           | ±3 °C            | ±2 %                |
-| Équateur | 31 °C             | 60 %           | ±3 °C            | ±2 %                |
-| Colombie | 26 °C             | 80 %           | ±3 °C            | ±2 %                |
+| -------- | ----------------- | -------------- | --------------- | ------------------ |
+| Brésil   | 29 °C             | 55 %           | ±3 °C           | ±2 %               |
+| Équateur | 31 °C             | 60 %           | ±3 °C           | ±2 %               |
+| Colombie | 26 °C             | 80 %           | ±3 °C           | ±2 %               |
 
 Les alertes “conditions non idéales” seront calculées à partir de ces plages. Le **simulateur** pourra générer des valeurs dans la plage normale et, sur demande (flag ou fichier de config), des valeurs hors plage pour tester les alertes et emails.
 
@@ -133,7 +136,7 @@ Les alertes “conditions non idéales” seront calculées à partir de ces pla
 ```
 FutureKawa/
 ├── README.md
-├── EBOUCHE_PROJET.md          # ce document
+├── EBAUCHE_PROJET.md          # ce document
 ├── docker-compose.yml         # (optionnel) orchestration siège + 1 pays pour démo
 ├── docs/                      # documentation technique et utilisateur
 │   ├── architecture.md
@@ -171,29 +174,29 @@ FutureKawa/
 
 ## 5. Mapping des livrables (sujet → ébauche)
 
-| Livrable sujet | Réponse dans l’ébauche |
-|----------------|------------------------|
-| Backend “un pays” conteneurisé | `backend-pays/` + Docker Compose (API, SQL, MQTT, alertes, email) ; démarrage type `docker compose up` |
-| Backend central + frontend siège | `backend-central/`, `frontend/` ; frontend consomme l’API central qui agrège les pays |
-| Prototype IoT | `iot/esp32/` (réel) + `iot/simulator/` (simulateur MQTT + API REST mock) pour démo sans balises |
-| Doc technique (architecture, IoT, tests) | `docs/` (architecture, iot-mqtt, tests) |
-| CI/CD Jenkins | `jenkins/` avec Jenkinsfile(s) : build, tests, qualité, packaging Docker |
-| Tests manuels | Commandes et jeux de données documentés dans `docs/tests.md` et README |
-| Code versionné Git | Structure ci‑dessus ; branches/commits cohérents ; README de prise en main |
-| Doc utilisateur | `docs/utilisateur.md` (parcours, lots, courbes, alertes, FAQ) |
-| Schéma automatisation phase 2 | `livrables-phase2/schema-automatisation.md` |
-| Questionnaire interview phase 2 | `livrables-phase2/questionnaire-phase2.md` |
+| Livrable sujet                           | Réponse dans l’ébauche                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Backend “un pays” conteneurisé           | `backend-pays/` + Docker Compose (API, SQL, MQTT, alertes, email) ; démarrage type `docker compose up` |
+| Backend central + frontend siège         | `backend-central/`, `frontend/` ; frontend consomme l’API central qui agrège les pays                  |
+| Prototype IoT                            | `iot/esp32/` (réel) + `iot/simulator/` (simulateur MQTT + API REST mock) pour démo sans balises        |
+| Doc technique (architecture, IoT, tests) | `docs/` (architecture, iot-mqtt, tests)                                                                |
+| CI/CD Jenkins                            | `jenkins/` avec Jenkinsfile(s) : build, tests, qualité, packaging Docker                               |
+| Tests manuels                            | Commandes et jeux de données documentés dans `docs/tests.md` et README                                 |
+| Code versionné Git                       | Structure ci‑dessus ; branches/commits cohérents ; README de prise en main                             |
+| Doc utilisateur                          | `docs/utilisateur.md` (parcours, lots, courbes, alertes, FAQ)                                          |
+| Schéma automatisation phase 2            | `livrables-phase2/schema-automatisation.md`                                                            |
+| Questionnaire interview phase 2          | `livrables-phase2/questionnaire-phase2.md`                                                             |
 
 ---
 
 ## 6. Choix techniques retenus
 
-| Élément | Choix |
-|--------|--------|
-| Backend | **Node.js** (Express) |
-| Base de données | **PostgreSQL** |
-| Pays livrable démo | **Brésil** |
-| Alertes | **Service dédié** dans le backend : **cron** + envoi d’**emails** (pas Node-RED) |
+| Élément            | Choix                                                                            |
+| ------------------ | -------------------------------------------------------------------------------- |
+| Backend            | **Node.js** (Express)                                                            |
+| Base de données    | **PostgreSQL**                                                                   |
+| Pays livrable démo | **Brésil**                                                                       |
+| Alertes            | **Service dédié** dans le backend : **cron** + envoi d’**emails** (pas Node-RED) |
 
 ## 7. Prochaines étapes suggérées
 
