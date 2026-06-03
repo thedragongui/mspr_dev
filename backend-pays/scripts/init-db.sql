@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS lots (
   warehouse_id VARCHAR(50) NOT NULL REFERENCES warehouses(id),
   storage_date DATE NOT NULL,
   status VARCHAR(20) NOT NULL DEFAULT 'conforme' CHECK (status IN ('conforme', 'alerte', 'périmé', 'expédié')),
+  variety VARCHAR(100),
+  weight_kg INTEGER,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

@@ -50,15 +50,19 @@ async function main() {
   console.log('Seed démo FutureKawa →', BASE_URL.href);
 
   const lots = [
-    { warehouse_id: 'BR-WH-01', storage_date: dateDaysAgo(30), status: 'conforme' },
-    { warehouse_id: 'BR-WH-01', storage_date: dateDaysAgo(14), status: 'conforme' },
-    { warehouse_id: 'BR-WH-01', storage_date: dateDaysAgo(3), status: 'alerte' },
+    { warehouse_id: 'BR-WH-01', storage_date: dateDaysAgo(380), status: 'périmé',  variety: 'Arabica Bourbon', weight_kg: 2800 },
+    { warehouse_id: 'BR-WH-01', storage_date: dateDaysAgo(270), status: 'alerte',  variety: 'Arabica Bourbon', weight_kg: 4200 },
+    { warehouse_id: 'BR-WH-01', storage_date: dateDaysAgo(120), status: 'conforme', variety: 'Arabica Catuai', weight_kg: 3500 },
+    { warehouse_id: 'BR-WH-01', storage_date: dateDaysAgo(45),  status: 'conforme', variety: 'Arabica Catuai', weight_kg: 5000 },
+    { warehouse_id: 'BR-WH-01', storage_date: dateDaysAgo(14),  status: 'conforme', variety: 'Arabica Bourbon', weight_kg: 6000 },
   ];
+
   for (const lot of lots) {
     await post('/api/lots', lot);
-    console.log('  Lot créé:', lot.storage_date, lot.status);
+    console.log('  Lot créé:', lot.storage_date, `(${lot.status}) – ${lot.variety} – ${lot.weight_kg} kg`);
   }
 
+  // Mesures sur 30 jours pour BR-WH-01 (temp cible 29°C, humidité cible 55%)
   for (let day = 30; day >= 0; day--) {
     for (const hour of [8, 12, 18]) {
       const temp = 28 + Math.random() * 3;
@@ -71,9 +75,9 @@ async function main() {
       });
     }
   }
-  console.log('  Mesures créées: ~93 points (30 jours × 3 relevés/jour)');
+  console.log('  Mesures créées : ~93 points (30 jours × 3 relevés/jour)');
   console.log('');
-  console.log('C’est prêt. Ouvre http://localhost:4000 → Brésil → clique sur un lot pour voir les courbes.');
+  console.log('Prêt. Ouvre http://localhost:4000 → Brésil → clique sur un lot.');
 }
 
 main().catch((err) => {

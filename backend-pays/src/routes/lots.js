@@ -9,7 +9,7 @@ const db = require('../db');
 router.get('/', async (req, res) => {
   try {
     const r = await db.query(
-      'SELECT id, warehouse_id, storage_date, status, created_at FROM lots ORDER BY storage_date ASC'
+      'SELECT id, warehouse_id, storage_date, status, variety, weight_kg, created_at FROM lots ORDER BY storage_date ASC'
     );
     res.json(r.rows);
   } catch (err) {
@@ -18,11 +18,18 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const { id, warehouse_id, storage_date, status } = req.body;
+  const { id, warehouse_id, storage_date, status, variety, weight_kg } = req.body;
   try {
     await db.query(
-      'INSERT INTO lots (id, warehouse_id, storage_date, status) VALUES ($1, $2, $3::date, $4)',
-      [id || crypto.randomUUID(), warehouse_id, storage_date || new Date().toISOString().slice(0, 10), status || 'conforme']
+      'INSERT INTO lots (id, warehouse_id, storage_date, status, variety, weight_kg) VALUES ($1, $2, $3::date, $4, $5, $6)',
+      [
+        id || crypto.randomUUID(),
+        warehouse_id,
+        storage_date || new Date().toISOString().slice(0, 10),
+        status || 'conforme',
+        variety || null,
+        weight_kg || null,
+      ]
     );
     res.status(201).json({ ok: true });
   } catch (err) {
@@ -32,7 +39,10 @@ router.post('/', async (req, res) => {
 
 router.get('/:id', async (req, res) => {
   try {
-    const r = await db.query('SELECT * FROM lots WHERE id = $1', [req.params.id]);
+    const r = await db.query(
+      'SELECT id, warehouse_id, storage_date, status, variety, weight_kg, created_at FROM lots WHERE id = $1',
+      [req.params.id]
+    );
     if (r.rows.length === 0) return res.status(404).json({ error: 'Not found' });
     res.json(r.rows[0]);
   } catch (err) {
