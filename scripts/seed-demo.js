@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Remplit le backend Brésil (port 3000) avec des lots et mesures de démo.
+ * Remplit le backend Brésil avec des lots et mesures de démo.
  * À lancer avec la stack Docker démarrée : node scripts/seed-demo.js
  */
 const http = require('http');
 
-const BASE_URL = new URL(process.env.BACKEND_URL || 'http://localhost:3000');
+const BASE_URL = new URL(process.env.BACKEND_URL || 'http://localhost:3002');
 
 function post(path, body) {
   return new Promise((resolve, reject) => {

@@ -6,14 +6,11 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const config = require('../config');
+const { getThresholdBounds } = require('../apiContracts');
 
 router.get('/', async (req, res) => {
   try {
-    const { tempTarget, tempTolerance, humidityTarget, humidityTolerance } = config.thresholds;
-    const tempMin = tempTarget - tempTolerance;
-    const tempMax = tempTarget + tempTolerance;
-    const humidityMin = humidityTarget - humidityTolerance;
-    const humidityMax = humidityTarget + humidityTolerance;
+    const { tempMin, tempMax, humidityMin, humidityMax } = getThresholdBounds(config.thresholds);
 
     const [conditionsRes, lotsRes] = await Promise.all([
       db.query(

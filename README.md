@@ -27,7 +27,7 @@ Solution applicative de suivi des stocks et de surveillance des conditions de st
 docker compose up --build
 ```
 
-Puis ouvrir **http://localhost:4000** : interface web (frontend + API central). Le backend Brésil tourne sur le port 3000 en interne ; PostgreSQL et MQTT sont démarrés automatiquement.
+Puis ouvrir **http://localhost:4000** : interface web (frontend + API central). Dans la stack globale, l’API Brésil est publiée sur **http://localhost:3002** et tourne sur le port 3000 en interne ; PostgreSQL et MQTT sont démarrés automatiquement.
 
 ### Backend pays seul (développement)
 

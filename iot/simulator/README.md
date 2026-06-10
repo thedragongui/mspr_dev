@@ -23,10 +23,20 @@ Payload JSON aligné avec le backend (MQTT et REST) :
 - Python 3.x
 - `paho-mqtt` : `pip install paho-mqtt`
 
-## Utilisation du simulateur MQTT (à implémenter)
+## Utilisation du simulateur MQTT
+
+```bash
+python mqtt_publisher.py --broker localhost --port 1883 --warehouse BR-WH-01 --interval 15
+```
+
+Pour déclencher volontairement des alertes :
+
+```bash
+python mqtt_publisher.py --broker localhost --port 1883 --warehouse BR-WH-01 --out-of-range
+```
 
 - Broker par défaut : `localhost:1883`
-- Topic proposé : `futurekawa/{country_code}/warehouse/{warehouse_id}/sensors/temperature_humidity`
-- Options : plage normale vs hors plage pour déclencher les alertes.
+- Topic utilisé : `futurekawa/{country_code}/warehouse/{warehouse_id}/sensors/temperature_humidity`
+- Options : plage normale ou hors plage pour déclencher les alertes.
 
 Voir `EBAUCHE_PROJET.md` pour les seuils par pays (température, humidité, tolérances).

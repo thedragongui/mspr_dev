@@ -9,7 +9,7 @@ services:
       context: ./backend-pays
       dockerfile: Dockerfile
     ports:
-      - "3000:3000"
+      - "3002:3000"
     environment:
       NODE_ENV: development
       PORT: 3000

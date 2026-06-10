@@ -17,9 +17,9 @@ Un script Node enregistre des **lots** et des **mesures** dans le backend Brési
    ```bash
    node scripts/seed-demo.js
    ```
-   Si le backend Brésil n’est pas sur le port 3000 :
+   Avec la stack globale, le backend Brésil est exposé sur le port 3002. Si vous utilisez un autre port :
    ```bash
-   BACKEND_URL=http://localhost:3000 node scripts/seed-demo.js
+   BACKEND_URL=http://localhost:3002 node scripts/seed-demo.js
    ```
 
 3. **Rafraîchir la page** http://localhost:4000 :
@@ -33,12 +33,12 @@ Résumé : **`node scripts/seed-demo.js`** puis rafraîchir l’app.
 
 ## Méthode 2 : Appels API à la main (curl)
 
-Le backend **Brésil** est exposé sur **http://localhost:3000**. Vous pouvez créer des lots et des mesures avec `curl`.
+Avec la stack globale, le backend **Brésil** est exposé sur **http://localhost:3002**. Si vous lancez `backend-pays/docker-compose.yml` seul, il est exposé sur **http://localhost:3000**. Les exemples ci-dessous utilisent la stack globale.
 
 ### Créer un lot
 
 ```bash
-curl -X POST http://localhost:3000/api/lots \
+curl -X POST http://localhost:3002/api/lots \
   -H "Content-Type: application/json" \
   -d '{"warehouse_id":"BR-WH-01","storage_date":"2025-02-20","status":"conforme"}'
 ```
@@ -50,7 +50,7 @@ curl -X POST http://localhost:3000/api/lots \
 ### Envoyer une mesure (température / humidité)
 
 ```bash
-curl -X POST http://localhost:3000/api/measurements \
+curl -X POST http://localhost:3002/api/measurements \
   -H "Content-Type: application/json" \
   -d '{"warehouse_id":"BR-WH-01","temperature":29,"humidity":55,"timestamp":"2025-03-04T10:00:00Z"}'
 ```
@@ -75,7 +75,7 @@ Un script Python envoie des relevés **température / humidité** au broker MQTT
 
 2. **Au moins un lot doit exister** pour l’entrepôt BR-WH-01 (sinon la liste des lots sera vide). Créer un lot une fois avec la méthode 1 ou 2 :
    ```bash
-   curl -X POST http://localhost:3000/api/lots \
+   curl -X POST http://localhost:3002/api/lots \
      -H "Content-Type: application/json" \
      -d '{"warehouse_id":"BR-WH-01","storage_date":"2025-02-01","status":"conforme"}'
    ```
@@ -102,7 +102,7 @@ Un script Python envoie des relevés **température / humidité** au broker MQTT
 | Objectif                         | Action |
 |----------------------------------|--------|
 | Voir tout de suite des données   | `node scripts/seed-demo.js` puis rafraîchir http://localhost:4000 |
-| Ajouter des lots/mesures à la main | `curl` vers http://localhost:3000 (voir Méthode 2) |
+| Ajouter des lots/mesures à la main | `curl` vers http://localhost:3002 avec la stack globale (voir Méthode 2) |
 | Simuler des capteurs en continu  | Créer un lot pour BR-WH-01, puis lancer `iot/simulator/mqtt_publisher.py` |
 
-L’interface (http://localhost:4000) lit les données via le **backend central** (port 4000), qui lui-même interroge le backend **Brésil** (port 3000). Dès que des lots et mesures existent en base Brésil, ils s’affichent après un rafraîchissement de la page.
+L’interface (http://localhost:4000) lit les données via le **backend central** (port 4000), qui lui-même interroge le backend **Brésil** dans le réseau Docker. Dès que des lots et mesures existent en base Brésil, ils s’affichent après un rafraîchissement de la page.

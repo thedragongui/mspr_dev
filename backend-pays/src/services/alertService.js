@@ -6,6 +6,7 @@ const cron = require('node-cron');
 const nodemailer = require('nodemailer');
 const config = require('../config');
 const db = require('../db');
+const { getThresholdBounds } = require('../apiContracts');
 
 let transporter = null;
 if (config.email.host && config.email.alertTo) {
@@ -18,11 +19,7 @@ if (config.email.host && config.email.alertTo) {
 }
 
 async function checkConditionsAlerts() {
-  const { tempTarget, tempTolerance, humidityTarget, humidityTolerance } = config.thresholds;
-  const tempMin = tempTarget - tempTolerance;
-  const tempMax = tempTarget + tempTolerance;
-  const humidityMin = humidityTarget - humidityTolerance;
-  const humidityMax = humidityTarget + humidityTolerance;
+  const { tempMin, tempMax, humidityMin, humidityMax } = getThresholdBounds(config.thresholds);
 
   // Dernières mesures par entrepôt hors plage (à adapter selon schéma DB)
   const res = await db.query(

@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
+const { normalizeLotPayload } = require('../apiContracts');
 
 router.get('/', async (req, res) => {
   try {
@@ -18,18 +19,10 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const { id, warehouse_id, storage_date, status, variety, weight_kg } = req.body;
   try {
     await db.query(
       'INSERT INTO lots (id, warehouse_id, storage_date, status, variety, weight_kg) VALUES ($1, $2, $3::date, $4, $5, $6)',
-      [
-        id || crypto.randomUUID(),
-        warehouse_id,
-        storage_date || new Date().toISOString().slice(0, 10),
-        status || 'conforme',
-        variety || null,
-        weight_kg || null,
-      ]
+      normalizeLotPayload(req.body, crypto.randomUUID)
     );
     res.status(201).json({ ok: true });
   } catch (err) {
